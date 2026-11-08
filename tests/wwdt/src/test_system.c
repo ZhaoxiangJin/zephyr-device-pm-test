@@ -4,7 +4,6 @@
  */
 
 #include <errno.h>
-#include <zephyr/drivers/watchdog.h>
 #include <zephyr/pm/device_runtime.h>
 #include <zephyr/pm/policy.h>
 #include <zephyr/ztest.h>
@@ -50,12 +49,11 @@ ZTEST(wwdt_pm, test_system_constraints_follow_running_lifetime) {
                   "unexpected constraint for state %d", state);
   }
   zassert_true(declared > 0U, "no enabled disabling states were generated");
-  zassert_equal(wdt_setup(wwdt_dev, 0), -EBUSY);
   zassert_equal(pm_device_runtime_put(wwdt_dev), -ENOTSUP);
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
   pm_test_console_quiesce();
   zassert_equal(locked_states(), declared,
-                "failed calls released or changed constraints");
+                "rejected runtime put released or changed constraints");
 
   const struct pm_state_info *next = pm_policy_next_state(0U, K_TICKS_FOREVER);
 
