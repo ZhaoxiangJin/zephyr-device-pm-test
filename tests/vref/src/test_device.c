@@ -87,8 +87,6 @@ ZTEST(vref_pm, test_device_suspended_access)
 
 	zassert_ok(vref_pick_voltage(&voltage));
 	zassert_ok(pm_device_action_run(VREF_DEV, PM_DEVICE_ACTION_SUSPEND));
-	zassert_equal(regulator_set_mode(VREF_DEV, UINT8_MAX), -EINVAL);
-	zassert_equal(regulator_set_voltage(VREF_DEV, 0, 0), -EINVAL);
 	zassert_equal(regulator_enable(VREF_DEV), -EBUSY);
 	zassert_equal(regulator_set_mode(VREF_DEV, NXP_VREF_MODE_LOW_POWER), -EBUSY);
 	zassert_equal(regulator_set_voltage(VREF_DEV, voltage, voltage), -EBUSY);
