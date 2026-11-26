@@ -7,6 +7,11 @@ exercised, so it is unknown whether the PM hooks work. This harness builds one f
 driver, drives it through six increasingly demanding PM layers, and reports per layer whether each
 transition behaves. A failing layer is a finding, not a broken harness.
 
+This repository tests device PM, not general driver API conformance. Normal API calls
+establish and observe a working peripheral. Invalid-argument, invalid-channel,
+repeated-setup and post-disable API error-code tests are out of scope; PM state,
+runtime ownership and observable hardware behavior remain in scope.
+
 | Case | IP | Driver under test |
 | --- | --- | --- |
 | [tests/ctimer](tests/ctimer) | CTIMER ([latest result](results/ctimer.json)) | `drivers/counter/counter_mcux_ctimer.c` |

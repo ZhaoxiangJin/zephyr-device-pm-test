@@ -3,6 +3,11 @@
 A case is one peripheral driver, exercised through the six layers of
 [pm-layers.md](pm-layers.md). Copy the nearest existing one and work through this list.
 
+Keep generic API conformance out of the case: invalid inputs or channels, repeated setup,
+and post-disable API error codes belong in separate driver API tests. Normal API calls
+prepare and observe the peripheral. Checks tied directly to a PM transition or runtime
+ownership remain in scope. An unrelated API assertion must not block PM release or replay.
+
 ```
 tests/<ip>/
   CMakeLists.txt        one line per layer file, plus EXTRA_ZEPHYR_MODULES
