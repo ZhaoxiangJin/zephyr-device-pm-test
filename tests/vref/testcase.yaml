@@ -39,6 +39,32 @@ tests:
     extra_args:
       - EXTRA_DTC_OVERLAY_FILE=constraints.overlay
 
+  drivers.pm.vref.boot_on:
+    testcases:
+      - vref_boot.initial_output_constraints
+    platform_allow:
+      - frdm_mcxn947/mcxn947/cpu0
+      - frdm_mcxa577
+    required_snippets:
+      - pm-system
+    extra_configs:
+      - CONFIG_TEST_VREF_BOOT_ENABLED=y
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=boot-on.overlay
+
+  drivers.pm.vref.always_on:
+    testcases:
+      - vref_boot.initial_output_constraints
+    platform_allow:
+      - frdm_mcxn947/mcxn947/cpu0
+      - frdm_mcxa577
+    required_snippets:
+      - pm-system
+    extra_configs:
+      - CONFIG_TEST_VREF_BOOT_ENABLED=y
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=always-on.overlay
+
   drivers.pm.vref.sysmanaged:
     required_snippets:
       - pm-sysmanaged

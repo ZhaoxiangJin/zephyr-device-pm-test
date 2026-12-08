@@ -1,0 +1,11 @@
+# Copyright 2026 NXP
+# SPDX-License-Identifier: Apache-2.0
+
+source "Kconfig.zephyr"
+
+config TEST_VREF_BOOT_ENABLED
+	bool "Test boot-enabled VREF power constraints"
+	depends on PM_POLICY_DEVICE_CONSTRAINTS
+	help
+	  Check power-state locks acquired during VREF initialization and their
+	  balance across regulator enable and disable operations.

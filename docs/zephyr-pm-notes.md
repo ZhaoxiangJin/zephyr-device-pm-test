@@ -61,17 +61,32 @@ restores devices before `sys_clock_idle_exit()`. VREF's enabled-output
 `RESUME` needs a bandgap startup delay, so that ordering can prevent the
 system-managed or DPD transition from completing.
 
-The [VREF configuration](../tests/vref/prj.conf) enables
-`CONFIG_PM_EARLY_SYSTEM_TIMER_RESUME` for system-PM layers. In the tested
-source this orders SoC exit post-ops, system timer idle-exit, device resume,
-then PM exit notifications. Baseline, device and runtime scenarios override
-the option to `n` because they do not enable system PM.
+The VREF driver selects `CONFIG_PM_EARLY_SYSTEM_TIMER_RESUME` when both
+`CONFIG_PM` and `CONFIG_PM_DEVICE_SYSTEM_MANAGED` are enabled. The
+[VREF configuration](../tests/vref/prj.conf) leaves the option unset so the
+sysmanaged and DPD scenarios exercise automatic selection. The sequence is
+SoC exit post-ops, system timer idle-exit, device resume, then PM exit
+notifications. Baseline, device, runtime and runtime-only system-PM scenarios
+do not require early timer resume.
 
 This option is experimental, not a driver-wide requirement to select
 unconditionally. Check that SoC post-ops and timer idle-exit do not depend
 on still-suspended devices; timer idle-exit can invoke timeout callbacks
 before device resume. Manual device/runtime operations with a running timer
 do not reproduce this ordering problem.
+
+## Boot-enabled outputs need initialization-safe constraints
+
+With `regulator-boot-on` or `regulator-always-on`, the regulator common layer
+calls the driver's enable callback before the device is marked ready.
+The device power-lock helper looks up constraints through
+`device_get_binding()`, which cannot find that device yet.
+
+VREF uses a per-instance DT constraint list and
+`pm_policy_state_constraints_get()` / `pm_policy_state_constraints_put()`
+instead. These operations do not depend on device readiness. The boot-enabled
+scenarios check that locks are present before any application enable call
+and that a boot-on output releases them on the last disable.
 
 ## Result logging needs space on the reporting thread's stack
 

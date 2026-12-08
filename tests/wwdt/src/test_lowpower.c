@@ -96,6 +96,10 @@ ZTEST(wwdt_pm, test_running_watchdog_allows_only_compatible_sleep) {
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
   zassert_true(wwdt_image_equal(&before, &after));
   zassert_true(second <= first, "counter reloaded across ordinary Sleep");
+  if (!IS_ENABLED(CONFIG_WDT_MCUX_WWDT_PAUSE_ON_SUSPEND)) {
+    zassert_true(pm_device_is_busy(wwdt_dev));
+    zassert_true(second < first, "continuous supervision stopped during Sleep");
+  }
   zassert_false(wwdt_clock_is_halted(), "wake left the watchdog paused");
   zassert_true(wwdt_counting(), "watchdog did not count after wake");
 

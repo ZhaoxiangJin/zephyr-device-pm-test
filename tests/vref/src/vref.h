@@ -57,6 +57,10 @@ uint32_t vref_trim_clobber(void);
 
 int vref_pick_voltage(int32_t *volt_uv);
 
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+void vref_assert_constraints(bool locked);
+#endif
+
 void vref_report_configuration(void);
 void vref_report_hw(const char *when);
 

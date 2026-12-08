@@ -60,30 +60,10 @@ static void *wwdt_pm_setup(void) {
     return NULL;
   }
 
-#if defined(CONFIG_PM_DEVICE_RUNTIME)
-  /*
-   * The driver takes no runtime reference of its own: the consumer holds one
-   * while accessing the watchdog. A runtime test may put/get it to pause/resume
-   * the retained session; terminal disable ends that session.
-   */
-  TC_PRINT("runtime get begin\n");
-  wwdt_start_rc = pm_device_runtime_get(wwdt_dev);
-  TC_PRINT("runtime get returned %d\n", wwdt_start_rc);
-  if (wwdt_start_rc != 0) {
-    TC_PRINT("watchdog resume failed: %d\n", wwdt_start_rc);
-    return NULL;
-  }
-#endif
-
   TC_PRINT("watchdog start begin\n");
   wwdt_start_rc = wwdt_start();
   TC_PRINT("watchdog start returned %d\n", wwdt_start_rc);
   if (wwdt_start_rc != 0) {
-    int ret = pm_device_runtime_put(wwdt_dev);
-
-    if (ret != 0) {
-      TC_PRINT("runtime reference cleanup failed: %d\n", ret);
-    }
     return NULL;
   }
   wwdt_report_hw("started");
@@ -117,7 +97,18 @@ ZTEST(wwdt_stop, test_disabled_watchdog_survives_pm) {
 
   zassert_ok(wwdt_start_rc);
   zassert_ok(wdt_disable(wwdt_dev));
+  zassert_false(pm_device_is_busy(wwdt_dev), "disable retained the driver's busy mark");
   zassert_true(wwdt_clock_is_halted());
+#if defined(CONFIG_PM_DEVICE_RUNTIME)
+  zassert_equal(pm_device_runtime_usage(wwdt_dev), 0,
+                 "disable retained the driver's runtime reference");
+  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_SUSPENDED);
+  zassert_false(wwdt_gate_is_open());
+  /* The stopped register block needs a separate observation reference. */
+  zassert_ok(pm_device_runtime_get(wwdt_dev));
+  zassert_equal(pm_device_runtime_usage(wwdt_dev), 1);
+#endif
+  zassert_true(wwdt_gate_is_open());
   k_busy_wait(2000);
   stopped_tv = wwdt_tv();
   k_busy_wait(2U * WWDT_TIMEOUT_MS * 1000U);

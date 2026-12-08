@@ -8,7 +8,11 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/regulator.h>
 #include <zephyr/dt-bindings/regulator/nxp_vref.h>
+#include <zephyr/pm/policy.h>
 #include <zephyr/tc_util.h>
+#include <zephyr/ztest.h>
+
+#include <pm_test/lowpower.h>
 
 #include <fsl_device_registers.h>
 
@@ -126,6 +130,23 @@ int vref_pick_voltage(int32_t *volt_uv)
 
 	return regulator_list_voltage(VREF_DEV, count / 2U, volt_uv);
 }
+
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+void vref_assert_constraints(bool locked)
+{
+	unsigned int states = 0U;
+
+	pm_test_console_quiesce();
+	for (enum pm_state state = PM_STATE_RUNTIME_IDLE; state < PM_STATE_COUNT; state++) {
+		if (pm_policy_device_is_disabling_state(VREF_DEV, state, 0U)) {
+			states++;
+			zassert_equal(pm_policy_state_lock_is_active(state, 0U), locked,
+				      "state %d lock does not follow the output", state);
+		}
+	}
+	zassert_true(states > 0U, "no enabled disabling state: this test proves nothing");
+}
+#endif
 
 void vref_report_configuration(void)
 {
