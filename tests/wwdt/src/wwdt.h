@@ -106,8 +106,8 @@ bool wwdt_expired(void);
 /**
  * @brief wdt_install_timeout(), once per image.
  *
- * A layer that wants to call wdt_setup() before the watchdog runs installs the
- * timeout itself; the start in the suite setup then reuses it.
+ * A layer can prepare the timeout on an active device before an idle PM
+ * transition; the shared start then reuses it.
  *
  * @return 0, or the wdt_install_timeout() error.
  */

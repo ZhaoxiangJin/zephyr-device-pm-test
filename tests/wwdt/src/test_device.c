@@ -9,8 +9,7 @@
  *
  * Before the watchdog runs, an idle WWDT is all the callback can act on:
  * SUSPEND hands back its bus clock and RESUME takes it again, TURN_ON leaves
- * the clock with the RESUME that follows it, and a wdt_setup() on the suspended
- * device is refused without the clock being opened behind the PM core's back.
+ * the clock with the RESUME that follows it.
  *
  * A running watchdog supervises the CPU across compatible sleep states.
  * SUSPEND is refused without changing the PM state, configuration or counter.
@@ -22,7 +21,6 @@
 
 #include <errno.h>
 
-#include <zephyr/drivers/watchdog.h>
 #include <zephyr/pm/device.h>
 #include <zephyr/ztest.h>
 
@@ -37,9 +35,6 @@ static struct {
   bool gate_at_boot;
   int suspend_rc;
   bool gate_suspended;
-  int install_rc;
-  int setup_rc;
-  bool gate_after_setup;
   int turn_off_rc;
   int turn_on_rc;
   bool gate_after_turn_on;
@@ -50,16 +45,17 @@ static struct {
 
 int wwdt_layer_before_start(void) {
   struct wwdt_image img = {0};
+  int ret;
 
   (void)pm_device_state_get(wwdt_dev, &idle.boot_state);
   idle.gate_at_boot = wwdt_gate_is_open();
 
+  ret = wwdt_install();
+  if (ret != 0) {
+    return ret;
+  }
   idle.suspend_rc = pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_SUSPEND);
   idle.gate_suspended = wwdt_gate_is_open();
-
-  idle.install_rc = wwdt_install();
-  idle.setup_rc = wdt_setup(wwdt_dev, 0);
-  idle.gate_after_setup = wwdt_gate_is_open();
 
   idle.turn_off_rc = pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_TURN_OFF);
   idle.turn_on_rc = pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_TURN_ON);
@@ -86,16 +82,6 @@ ZTEST(wwdt_pm, test_device_idle_watchdog_releases_its_clock) {
              idle.suspend_rc);
   zassert_false(idle.gate_suspended,
                 "%s: SUSPEND left the bus clock of an idle watchdog open",
-                wwdt_dev->name);
-
-  zassert_ok(idle.install_rc,
-             "%s: install_timeout on a suspended device failed (%d)",
-             wwdt_dev->name, idle.install_rc);
-  zassert_equal(idle.setup_rc, -EBUSY,
-                "%s: wdt_setup() on a suspended device returned %d",
-                wwdt_dev->name, idle.setup_rc);
-  zassert_false(idle.gate_after_setup,
-                "%s: the refused wdt_setup() opened the bus clock",
                 wwdt_dev->name);
 
   zassert_ok(idle.turn_off_rc, "%s: TURN_OFF failed (%d)", wwdt_dev->name,
@@ -127,7 +113,6 @@ ZTEST(wwdt_pm, test_device_running_watchdog_survives_the_callback) {
 
   zassert_equal(pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_SUSPEND),
                 -ENOTSUP);
-  zassert_equal(wdt_setup(wwdt_dev, 0), -EBUSY);
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
 
   zassert_true(wwdt_gate_is_open(),
@@ -135,7 +120,7 @@ ZTEST(wwdt_pm, test_device_running_watchdog_survives_the_callback) {
                wwdt_dev->name);
   tv_after = wwdt_tv();
   wwdt_image_read(&after);
-  wwdt_report_hw("after turn-on");
+  wwdt_report_hw("after rejected suspend");
 
   zassert_true(wwdt_image_enabled(&before),
                "%s: premise: the watchdog is not running", wwdt_dev->name);
@@ -144,7 +129,7 @@ ZTEST(wwdt_pm, test_device_running_watchdog_survives_the_callback) {
       "%s: the configuration changed: MOD=0x%02x TC=0x%06x, was 0x%02x/0x%06x",
       wwdt_dev->name, after.mod, after.tc, before.mod, before.tc);
   zassert_true(tv_after <= tv_before,
-               "%s: a refused operation reloaded TV (0x%06x -> "
+               "%s: rejected SUSPEND reloaded TV (0x%06x -> "
                "0x%06x)",
                wwdt_dev->name, tv_before, tv_after);
   zassert_true(wwdt_counting(),

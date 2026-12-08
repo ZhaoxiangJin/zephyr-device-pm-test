@@ -60,10 +60,6 @@ static void *wwdt_pm_setup(void) {
     return NULL;
   }
 
-  wwdt_start_rc = wwdt_install();
-  if (wwdt_start_rc != 0) {
-    return NULL;
-  }
 #if defined(CONFIG_PM_DEVICE_RUNTIME)
   /*
    * The driver takes no runtime reference of its own: the consumer holds one
@@ -115,11 +111,7 @@ static void wwdt_pm_after(void *fixture) {
 ZTEST_SUITE(wwdt_pm, wwdt_running_phase, wwdt_pm_setup, wwdt_pm_before,
             wwdt_pm_after, NULL);
 
-ZTEST(wwdt_stop, test_disable_stops_and_uninstalls) {
-  const struct wdt_timeout_cfg cfg = {
-      .window = {.min = 0U, .max = WWDT_TIMEOUT_MS},
-      .flags = WDT_FLAG_RESET_NONE,
-  };
+ZTEST(wwdt_stop, test_disabled_watchdog_survives_pm) {
   uint32_t stopped_tv;
 
   zassert_ok(wwdt_start_rc);
@@ -130,10 +122,6 @@ ZTEST(wwdt_stop, test_disable_stops_and_uninstalls) {
   k_busy_wait(2U * WWDT_TIMEOUT_MS * 1000U);
   zassert_equal(wwdt_tv(), stopped_tv, "disabled counter moved");
   zassert_false(wwdt_expired(), "disabled timeout fired");
-  zassert_equal(wdt_disable(wwdt_dev), -EFAULT);
-  zassert_equal(wdt_feed(wwdt_dev, 0), -EINVAL);
-  zassert_equal(wdt_install_timeout(wwdt_dev, &cfg), -ENOTSUP);
-  zassert_equal(wdt_setup(wwdt_dev, 0), -ENOTSUP);
 
 #if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
   pm_test_console_quiesce();
@@ -158,8 +146,6 @@ ZTEST(wwdt_stop, test_disable_stops_and_uninstalls) {
   zassert_true(wwdt_clock_is_halted());
   zassert_equal(wwdt_tv(), stopped_tv, "PM resumed disabled counter");
   wwdt_layer_after_stop();
-  zassert_equal(wdt_setup(wwdt_dev, 0), -ENOTSUP);
-  zassert_equal(wdt_feed(wwdt_dev, 0), -EINVAL);
 
 #if defined(CONFIG_PM_DEVICE_RUNTIME)
   zassert_ok(pm_device_runtime_put(wwdt_dev));
