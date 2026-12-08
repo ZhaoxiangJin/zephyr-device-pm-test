@@ -8,7 +8,7 @@ multi-instance build coverage. This is not WWDT1 hardware coverage.
 
 The watchdog starts once per image, in `WDT_FLAG_RESET_NONE` mode with a 10 s
 timeout. All idle tests run in suite setup before that start.
-The running suite holds its runtime reference until the terminal disable suite.
+The running suite holds a runtime reference except during explicit pause checks.
 The shared running session uses options=0. Watchdog API conformance, invalid
 calls, repeated setup and post-disable error codes are outside this case's scope.
 Normal install/setup/feed calls establish the PM test's hardware preconditions.
@@ -16,7 +16,9 @@ Normal install/setup/feed calls establish the PM test's hardware preconditions.
 - Read the bus gate from SYSCON/MRCC, not from an unclocked WWDT.
 - Compare `MOD`, `TC`, `WINDOW` and `WARNINT` with status flags masked out.
 - Observe `TV` decreasing and a legal feed reloading it.
-- Rejected running suspend must neither stop nor feed.
+- Running suspend halts the divider; resume continues without init or feed.
+- Device/runtime tests wait 200 ms while paused and permit less than 100 ms of
+  counter loss across the whole transition, then verify counting and feeding.
 - Terminal disable halts the functional divider, releases constraints and permits
   the consumer's runtime put. PM transitions must leave the watchdog stopped.
 - The system layer checks the generated, enabled disabling states against policy
@@ -27,15 +29,17 @@ Normal install/setup/feed calls establish the PM test's hardware preconditions.
 | Layer | Evidence |
 | --- | --- |
 | `baseline` | supported setup/feed work; no PM assumed |
-| `device` | idle suspend/turn-on leave the gate closed, resume opens it; running suspend is `-ENOTSUP`; resume after disable cannot restart counting |
-| `runtime` | boot is inactive with the gate closed; get allows setup; a running final put is `-ENOTSUP`; after disable put succeeds and a later get leaves the counter halted |
-| `system` | exact running constraints; rejected runtime put preserves them; successful disable releases them |
-| `sysmanaged` | idle Deep Sleep retains configuration; running ordinary Sleep preserves counting; after disable Deep Sleep leaves the counter halted |
+| `device` | idle clock gating; two running pause/resume cycles preserve configuration and remaining count; disabled resume cannot restart counting |
+| `runtime` | boot is inactive; get permits setup; final put pauses, next get continues; a get after disable leaves the counter halted |
+| `system` | exact session constraints remain held while paused and are not duplicated by resume; successful disable releases them |
+| `sysmanaged` | idle Deep Sleep retains configuration; ordinary Sleep pauses/resumes the running session; after disable Deep Sleep leaves the counter halted |
 | `dpd` | idle DPD clears a TC sentinel while RAM configuration survives; running policy excludes DPD; after disable DPD clears WDEN and leaves the watchdog stopped |
 
 The running low-power test forces only ordinary Sleep, and observes PM entry
 notifications. It does not force DS/PD/DPD around policy locks. A passing idle DPD
 round trip is not evidence of continuous watchdog supervision during DPD.
+The session's constraints remain held during pause; no retained-count claim is
+made for states that stop the required clocks or remove register-block power.
 The terminal suite runs explicitly after the running suite. It observes a quiet
 interval of twice the timeout. The low-power layers repeat the quiet interval
 after their post-disable transition.
@@ -61,7 +65,8 @@ not prove oscillator accuracy or real watchdog reset behavior; use separate,
 controlled reset tests for early-feed and timeout behavior.
 
 Use a fresh boot for each new session. Disable does not make this driver's
-watchdog restartable, and a running watchdog cannot use an asynchronous final put.
+watchdog restartable. Use synchronous runtime put/get for the tested pause path;
+asynchronous suspend and warning/callback delivery are not qualified here.
 Separate reset-enabled tests are required to check actual watchdog reset behavior;
 this interrupt-only harness is not a substitute for those checks.
 

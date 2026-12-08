@@ -11,15 +11,13 @@
  * SUSPEND hands back its bus clock and RESUME takes it again, TURN_ON leaves
  * the clock with the RESUME that follows it.
  *
- * A running watchdog supervises the CPU across compatible sleep states.
- * SUSPEND is refused without changing the PM state, configuration or counter.
+ * SUSPEND halts an installed session without removing its configuration.
+ * RESUME continues the retained counter without initializing or feeding it.
  *
  * What this layer cannot do is hand TURN_ON a block that really came back from
  * reset: MOD[WDEN] cannot be cleared to stand in for one. That claim is the dpd
  * layer's.
  */
-
-#include <errno.h>
 
 #include <zephyr/pm/device.h>
 #include <zephyr/ztest.h>
@@ -100,41 +98,41 @@ ZTEST(wwdt_pm, test_device_idle_watchdog_releases_its_clock) {
                 "%s: the watchdog runs without a wdt_setup()", wwdt_dev->name);
 }
 
-ZTEST(wwdt_pm, test_device_running_watchdog_survives_the_callback) {
+ZTEST(wwdt_pm, test_device_suspend_preserves_remaining_count) {
   struct wwdt_image before;
   struct wwdt_image after;
   uint32_t tv_before;
   uint32_t tv_after;
 
-  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
-  k_busy_wait(5000);
-  wwdt_image_read(&before);
-  tv_before = wwdt_tv();
+  for (unsigned int cycle = 0U; cycle < 2U; cycle++) {
+    zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
+    k_busy_wait(5000);
+    wwdt_image_read(&before);
+    tv_before = wwdt_tv();
 
-  zassert_equal(pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_SUSPEND),
-                -ENOTSUP);
-  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
+    zassert_ok(pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_SUSPEND));
+    zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_SUSPENDED);
+    zassert_false(wwdt_gate_is_open());
+    zassert_true(wwdt_clock_is_halted());
+    k_busy_wait(200000);
+    zassert_true(wwdt_clock_is_halted());
 
-  zassert_true(wwdt_gate_is_open(),
-               "%s: the bus clock is gated after the round trip",
-               wwdt_dev->name);
-  tv_after = wwdt_tv();
-  wwdt_image_read(&after);
-  wwdt_report_hw("after rejected suspend");
+    zassert_ok(pm_device_action_run(wwdt_dev, PM_DEVICE_ACTION_RESUME));
+    zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
+    zassert_true(wwdt_gate_is_open());
+    zassert_false(wwdt_clock_is_halted());
+    k_busy_wait(2000);
+    tv_after = wwdt_tv();
+    wwdt_image_read(&after);
 
-  zassert_true(wwdt_image_enabled(&before),
-               "%s: premise: the watchdog is not running", wwdt_dev->name);
-  zassert_true(
-      wwdt_image_equal(&after, &before),
-      "%s: the configuration changed: MOD=0x%02x TC=0x%06x, was 0x%02x/0x%06x",
-      wwdt_dev->name, after.mod, after.tc, before.mod, before.tc);
-  zassert_true(tv_after <= tv_before,
-               "%s: rejected SUSPEND reloaded TV (0x%06x -> "
-               "0x%06x)",
-               wwdt_dev->name, tv_before, tv_after);
-  zassert_true(wwdt_counting(),
-               "%s: the watchdog is not counting after the round trip",
-               wwdt_dev->name);
-  zassert_ok(wwdt_feed_and_verify(), "feed stopped reaching the watchdog");
-  zassert_false(wwdt_expired(), "%s: the watchdog ran out", wwdt_dev->name);
+    zassert_true(wwdt_image_equal(&after, &before),
+                 "pause/resume changed the installed configuration");
+    zassert_true(tv_after <= tv_before, "RESUME reloaded the countdown");
+    /* A 200 ms pause must consume less than 100 ms of counter ticks. */
+    zassert_true(tv_before - tv_after < before.tc / (WWDT_TIMEOUT_MS / 100U),
+                 "countdown advanced while suspended");
+    zassert_true(wwdt_counting(), "countdown did not resume");
+    zassert_ok(wwdt_feed_and_verify(), "feed after resume did not reload");
+    zassert_false(wwdt_expired());
+  }
 }

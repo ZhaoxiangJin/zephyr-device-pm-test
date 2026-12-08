@@ -95,8 +95,9 @@ ZTEST(wwdt_pm, test_running_watchdog_allows_only_compatible_sleep) {
   zassert_true(sleep_entries > entries, "ordinary Sleep was not entered");
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
   zassert_true(wwdt_image_equal(&before, &after));
-  zassert_true(second < first,
-               "counter stopped or reloaded across ordinary Sleep");
+  zassert_true(second <= first, "counter reloaded across ordinary Sleep");
+  zassert_false(wwdt_clock_is_halted(), "wake left the watchdog paused");
+  zassert_true(wwdt_counting(), "watchdog did not count after wake");
 
   pm_test_console_quiesce();
   const struct pm_state_info *next = pm_policy_next_state(0U, K_TICKS_FOREVER);

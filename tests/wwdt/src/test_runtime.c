@@ -13,11 +13,9 @@
  * clock gated. Both are observed before the suite setup takes the reference
  * for the shared running session.
  *
- * Once started, a final synchronous put fails and retains the reference and
- * ACTIVE state. The counter and its bus access must remain intact.
+ * A final synchronous put pauses the installed session. A later get restores
+ * access and continues its remaining countdown without a reload.
  */
-
-#include <errno.h>
 
 #include <zephyr/pm/device.h>
 #include <zephyr/pm/device_runtime.h>
@@ -49,36 +47,39 @@ ZTEST(wwdt_pm, test_runtime_boots_inactive) {
 
 }
 
-ZTEST(wwdt_pm, test_runtime_put_cannot_stop_the_watchdog) {
-  struct wwdt_image img = {0};
-  bool gate_put;
-  bool counting_put;
-  int feed_put;
-  int put_rc;
+ZTEST(wwdt_pm, test_runtime_put_get_preserves_remaining_count) {
+  struct wwdt_image before;
+  struct wwdt_image after;
+  uint32_t tv_before;
+  uint32_t tv_after;
 
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
+  zassert_equal(pm_device_runtime_usage(wwdt_dev), 1);
+  k_busy_wait(5000);
+  wwdt_image_read(&before);
+  tv_before = wwdt_tv();
 
-  put_rc = pm_device_runtime_put(wwdt_dev);
-  zassert_equal(put_rc, -ENOTSUP, "%s: final put returned %d", wwdt_dev->name,
-                put_rc);
+  zassert_ok(pm_device_runtime_put(wwdt_dev));
+  zassert_equal(pm_device_runtime_usage(wwdt_dev), 0);
+  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_SUSPENDED);
+  zassert_false(wwdt_gate_is_open());
+  zassert_true(wwdt_clock_is_halted());
+  k_busy_wait(200000);
+  zassert_true(wwdt_clock_is_halted());
+
+  zassert_ok(pm_device_runtime_get(wwdt_dev));
+  zassert_equal(pm_device_runtime_usage(wwdt_dev), 1);
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
-
-  gate_put = wwdt_gate_is_open();
-  if (gate_put) {
-    wwdt_image_read(&img);
-  }
-  counting_put = gate_put && wwdt_counting();
-  feed_put = gate_put ? wwdt_feed_and_verify() : -EIO;
-  wwdt_report_hw("after put");
-
-  zassert_true(gate_put, "%s: put() gated the bus clock of a running watchdog",
-               wwdt_dev->name);
-  zassert_true(wwdt_image_enabled(&img), "%s: MOD[WDEN] clear after put()",
-               wwdt_dev->name);
-  zassert_true(counting_put, "%s: the watchdog stopped counting after put()",
-               wwdt_dev->name);
-  zassert_ok(feed_put, "%s: a feed after put() did not reload TV (%d)",
-             wwdt_dev->name, feed_put);
-  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
-  zassert_false(wwdt_expired(), "%s: the watchdog ran out", wwdt_dev->name);
+  zassert_true(wwdt_gate_is_open());
+  zassert_false(wwdt_clock_is_halted());
+  k_busy_wait(2000);
+  tv_after = wwdt_tv();
+  wwdt_image_read(&after);
+  zassert_true(wwdt_image_equal(&before, &after));
+  zassert_true(tv_after <= tv_before, "runtime get reloaded the countdown");
+  zassert_true(tv_before - tv_after < before.tc / (WWDT_TIMEOUT_MS / 100U),
+               "runtime-suspended countdown advanced");
+  zassert_true(wwdt_counting());
+  zassert_ok(wwdt_feed_and_verify());
+  zassert_false(wwdt_expired());
 }

@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#include <errno.h>
 #include <zephyr/pm/device_runtime.h>
 #include <zephyr/pm/policy.h>
 #include <zephyr/ztest.h>
@@ -49,11 +48,13 @@ ZTEST(wwdt_pm, test_system_constraints_follow_running_lifetime) {
                   "unexpected constraint for state %d", state);
   }
   zassert_true(declared > 0U, "no enabled disabling states were generated");
-  zassert_equal(pm_device_runtime_put(wwdt_dev), -ENOTSUP);
-  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
+  zassert_ok(pm_device_runtime_put(wwdt_dev));
+  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_SUSPENDED);
+  zassert_false(wwdt_gate_is_open());
+  zassert_true(wwdt_clock_is_halted());
   pm_test_console_quiesce();
   zassert_equal(locked_states(), declared,
-                "rejected runtime put released or changed constraints");
+                "pause released or changed session constraints");
 
   const struct pm_state_info *next = pm_policy_next_state(0U, K_TICKS_FOREVER);
 
@@ -61,5 +62,10 @@ ZTEST(wwdt_pm, test_system_constraints_follow_running_lifetime) {
       next == NULL || !pm_policy_device_is_disabling_state(
                           wwdt_dev, next->state, next->substate_id),
       "policy selected a state incompatible with the running watchdog");
+  zassert_ok(pm_device_runtime_get(wwdt_dev));
+  zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
+  pm_test_console_quiesce();
+  zassert_equal(locked_states(), declared, "resume duplicated policy constraints");
+  zassert_true(wwdt_counting());
   zassert_ok(wwdt_feed_and_verify());
 }

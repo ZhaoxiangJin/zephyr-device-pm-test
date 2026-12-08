@@ -63,7 +63,8 @@ static void *wwdt_pm_setup(void) {
 #if defined(CONFIG_PM_DEVICE_RUNTIME)
   /*
    * The driver takes no runtime reference of its own: the consumer holds one
-   * for as long as the watchdog runs, until the terminal disable suite.
+   * while accessing the watchdog. A runtime test may put/get it to pause/resume
+   * the retained session; terminal disable ends that session.
    */
   TC_PRINT("runtime get begin\n");
   wwdt_start_rc = pm_device_runtime_get(wwdt_dev);
