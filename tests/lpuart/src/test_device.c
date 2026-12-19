@@ -17,11 +17,14 @@ ZTEST(lpuart_pm, test_power_cycle_replays_configuration)
 	const struct device *domain = DEVICE_DT_GET(DT_PHANDLE(DUT_NODE, power_domains));
 	const struct device *pm_dev = IS_ENABLED(CONFIG_SOC_FAMILY_MCXN) ? domain : DUT;
 	uint32_t baud;
+	uint32_t parity;
 
 	lpuart_set_nondefault_config();
 	lpuart_check_loopback();
 	baud = DUT_BASE->BAUD;
+	parity = DUT_BASE->CTRL & DUT_PARITY_MASK;
 	zassert_not_equal(baud & LPUART_BAUD_SBR_MASK, 0U);
+	zassert_equal(parity, LPUART_CTRL_PE_MASK, "Even parity was not programmed");
 
 	uart_irq_rx_enable(DUT);
 	zassert_equal(pm_device_action_run(DUT, PM_DEVICE_ACTION_SUSPEND), -EBUSY);
@@ -56,8 +59,10 @@ ZTEST(lpuart_pm, test_power_cycle_replays_configuration)
 	zassert_pm_state(DUT, PM_DEVICE_STATE_ACTIVE);
 	zassert_true(lpuart_gate_is_open());
 	zassert_equal(DUT_BASE->BAUD, baud);
+	zassert_equal(DUT_BASE->CTRL & DUT_PARITY_MASK, parity, "Parity was not restored");
 	lpuart_check_loopback();
 	lpuart_start_async_rx();
 	zassert_equal(pm_device_action_run(DUT, PM_DEVICE_ACTION_SUSPEND), -EBUSY);
+	zassert_pm_state(DUT, PM_DEVICE_STATE_ACTIVE);
 	lpuart_check_async_loopback();
 }

@@ -38,4 +38,6 @@ tests:
     testcases: [lpuart_pm.polling_loopback, lpuart_pm.loopback_after_low_power]
   drivers.pm.lpuart.dpd:
     required_snippets: [pm-dpd]
+    extra_configs:
+      - CONFIG_HWINFO=y
     testcases: [lpuart_pm.polling_loopback, lpuart_pm.loopback_after_low_power]
