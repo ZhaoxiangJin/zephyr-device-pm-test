@@ -8,6 +8,8 @@
 
 #include <zephyr/devicetree/dma.h>
 #include <zephyr/dt-bindings/clock/mcux_lpc_syscon_clock.h>
+#include <zephyr/init.h>
+#include <zephyr/pm/device_runtime.h>
 #include <zephyr/ztest.h>
 #include <fsl_clock.h>
 #include <pm_test/layer.h>
@@ -36,6 +38,22 @@ BUILD_ASSERT(DUT_CLOCK_INDEX >= 0 && DUT_CLOCK_INDEX < ARRAY_SIZE(lpuart_gates))
 BUILD_ASSERT(DT_DMAS_HAS_NAME(DUT_NODE, rx) && DT_DMAS_HAS_NAME(DUT_NODE, tx));
 BUILD_ASSERT(DT_NODE_HAS_STATUS_OKAY(DT_DMAS_CTLR_BY_NAME(DUT_NODE, rx)));
 BUILD_ASSERT(DT_NODE_HAS_STATUS_OKAY(DT_DMAS_CTLR_BY_NAME(DUT_NODE, tx)));
+
+#ifdef CONFIG_PM_DEVICE_RUNTIME
+static int reporting_console_status;
+
+static int lpuart_hold_reporting_console(void)
+{
+	const struct device *console = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+
+	/* Keep the reporting UART active from the boot banner through the final result. */
+	reporting_console_status = device_is_ready(console) ? pm_device_runtime_get(console)
+							   : -ENODEV;
+	return reporting_console_status;
+}
+
+SYS_INIT(lpuart_hold_reporting_console, POST_KERNEL, 99);
+#endif
 
 bool lpuart_gate_is_open(void)
 {
@@ -87,12 +105,12 @@ void lpuart_check_loopback(void)
 
 	for (size_t i = 0; i < ARRAY_SIZE(tx_data); i++) {
 		uart_poll_out(DUT, tx_data[i]);
+		zassert_not_equal(DUT_BASE->STAT & LPUART_STAT_TC_MASK, 0U,
+				  "Byte %zu still shifting at return", i);
 		zassert_true(WAIT_FOR(uart_poll_in(DUT, &byte) == 0, 25000U, k_busy_wait(10U)),
 			     "Timed out waiting for byte %zu", i);
 		zassert_equal(byte, tx_data[i], "Unexpected byte at %zu", i);
 	}
-	zassert_true(WAIT_FOR((DUT_BASE->STAT & LPUART_STAT_TC_MASK) != 0U,
-			      25000U, k_busy_wait(10U)));
 }
 
 static void async_callback(const struct device *dev, struct uart_event *evt, void *user_data)
@@ -127,6 +145,9 @@ void lpuart_check_async_loopback(void)
 static void before(void *fixture)
 {
 	ARG_UNUSED(fixture);
+#ifdef CONFIG_PM_DEVICE_RUNTIME
+	zassert_ok(reporting_console_status, "Could not acquire the reporting UART");
+#endif
 	zassert_true(device_is_ready(DUT), "UART is not ready");
 }
 

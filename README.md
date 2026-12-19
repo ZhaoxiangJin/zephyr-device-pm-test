@@ -20,7 +20,7 @@ runtime ownership and observable hardware behavior remain in scope.
 | [tests/lpadc](tests/lpadc) | LPADC ([latest result](results/lpadc.json)) | `drivers/adc/adc_mcux_lpadc.c` |
 | [tests/lpcmp](tests/lpcmp) | LPCMP (no result recorded) | `drivers/comparator/comparator_nxp_lpcmp.c` |
 | [tests/lpdac](tests/lpdac) | LPDAC ([latest result](results/lpdac.json)) | `drivers/dac/dac_mcux_lpdac.c` |
-| [tests/lpuart](tests/lpuart) | LPUART (no result recorded) | `drivers/serial/uart_mcux_lpuart.c` |
+| [tests/lpuart](tests/lpuart) | LPUART ([latest result](results/lpuart.json)) | `drivers/serial/uart_mcux_lpuart.c` |
 | [tests/mrt](tests/mrt) | MRT ([latest result](results/mrt.json)) | `drivers/counter/counter_nxp_mrt.c` |
 | [tests/port](tests/port) | PORT pin-mux ([latest result](results/port.json)) | `drivers/pinctrl/pinctrl_nxp_port.c` |
 | [tests/sctimer](tests/sctimer) | SCTimer ([latest result](results/sctimer.json)) | `drivers/pwm/pwm_mcux_sctimer.c` |
