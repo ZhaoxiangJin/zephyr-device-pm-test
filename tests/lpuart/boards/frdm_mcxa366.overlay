@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: Copyright 2026 NXP
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+lpuart_pm_test: &lpuart3 {
+	nxp,loopback;
+	status = "okay";
+};

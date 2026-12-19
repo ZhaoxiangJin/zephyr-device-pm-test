@@ -20,6 +20,6 @@ boards:
     append:
       EXTRA_DTC_OVERLAY_FILE: mcxn-retained-sram.overlay
 
-  /frdm_mcxa577\/.*/:
+  /frdm_mcxa(287|577)\/.*/:
     append:
       EXTRA_DTC_OVERLAY_FILE: mcxa577-retained-sram.overlay

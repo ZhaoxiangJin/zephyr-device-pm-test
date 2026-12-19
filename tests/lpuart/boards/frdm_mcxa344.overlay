@@ -1,0 +1,19 @@
+/*
+ * SPDX-FileCopyrightText: Copyright 2026 NXP
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* LPUART2 is the console; the LPUART0 internal loopback needs no pin mux. */
+&pinctrl {
+	lpuart_pm_loopback_pins: lpuart-pm-loopback-pins {
+	};
+};
+
+lpuart_pm_test: &lpuart0 {
+	current-speed = <115200>;
+	pinctrl-0 = <&lpuart_pm_loopback_pins>;
+	pinctrl-names = "default";
+	nxp,loopback;
+	status = "okay";
+};

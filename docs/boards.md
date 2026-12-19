@@ -21,6 +21,9 @@ that declaration is authoritative — this table is the human summary of it.
   QSPI variants require an explicit request and are not part of the
   [current verified LPDAC result](../tests/lpdac/README.md#results).
 - **vref** covers the MCXN targets only: no MCXA SoC has an `nxp,vref` node.
+- **lpuart** covers the eleven MCXN/MCXA board models above plus `frdm_mcxa287`.
+  The campaign uses one internal-flash primary target per board and all six layers.
+  The [LPUART case](../tests/lpuart/README.md) lists the separate loopback UARTs.
 - **ftm** covers the KE1xZ and MCXE targets only, and nothing else above: no MCXN or MCXA SoC has an
   FTM at all. It is also the one case that does not run all six layers — see
   [../tests/ftm/README.md](../tests/ftm/README.md) for why `dpd` cannot exist on an FTM part and why

@@ -1,0 +1,41 @@
+# Copyright 2026 NXP
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  tags:
+    - pm
+    - uart
+    - drivers
+  harness: ztest
+  platform_allow:
+    - frdm_mcxn236
+    - frdm_mcxn947/mcxn947/cpu0
+    - mcx_n5xx_evk/mcxn547/cpu0
+    - mcx_n9xx_evk/mcxn947/cpu0
+    - frdm_mcxa153
+    - frdm_mcxa156
+    - frdm_mcxa266
+    - frdm_mcxa287
+    - frdm_mcxa344
+    - frdm_mcxa346
+    - frdm_mcxa366
+    - frdm_mcxa577
+
+tests:
+  drivers.pm.lpuart.baseline:
+    testcases: [lpuart_pm.polling_loopback]
+  drivers.pm.lpuart.device:
+    required_snippets: [pm-device]
+    testcases: [lpuart_pm.polling_loopback, lpuart_pm.power_cycle_replays_configuration]
+  drivers.pm.lpuart.runtime:
+    required_snippets: [pm-runtime]
+    testcases: [lpuart_pm.runtime_reference_covers_transfer]
+  drivers.pm.lpuart.system:
+    required_snippets: [pm-system]
+    testcases: [lpuart_pm.rx_session_holds_disabling_states]
+  drivers.pm.lpuart.sysmanaged:
+    required_snippets: [pm-sysmanaged]
+    testcases: [lpuart_pm.polling_loopback, lpuart_pm.loopback_after_low_power]
+  drivers.pm.lpuart.dpd:
+    required_snippets: [pm-dpd]
+    testcases: [lpuart_pm.polling_loopback, lpuart_pm.loopback_after_low_power]
