@@ -13,15 +13,14 @@ The shared running session uses options=0. Watchdog API conformance, invalid
 calls, repeated setup and post-disable error codes are outside this case's scope.
 Normal install/setup/feed calls establish the PM test's hardware preconditions.
 
-`CONFIG_WDT_MCUX_WWDT_PAUSE_ON_SUSPEND=y` selects pause (default); `n` selects
-busy and rejected suspend. Runtime-enabled instances are skipped by the system sweep.
+Idle device suspend gates register access. A running watchdog is busy,
+rejects device suspend and continues counting.
 
 - Read the bus gate from SYSCON/MRCC, not from an unclocked WWDT.
 - Compare `MOD`, `TC`, `WINDOW` and `WARNINT` with status flags masked out.
 - Observe `TV` decreasing and a legal feed reloading it.
-- Running suspend halts the divider; resume continues without init or feed.
-- Device tests wait 200 ms while paused and permit less than 100 ms of
-  counter loss across the whole transition, then verify counting and feeding.
+- Rejected suspend leaves the register clock on, the configuration unchanged,
+  and the countdown running without a reload.
 - Terminal disable halts the divider and releases the driver's runtime reference
   and constraints. PM transitions must leave the watchdog stopped.
 - The system layer checks the generated, enabled disabling states against policy
@@ -32,20 +31,21 @@ busy and rejected suspend. Runtime-enabled instances are skipped by the system s
 | Layer | Evidence |
 | --- | --- |
 | `baseline` | supported setup/feed work; no PM assumed |
-| `device` | idle clock gating; selected running suspend policy; pause/resume preserves remaining count, continuous mode refuses suspend; disabled resume stays stopped |
+| `device` | idle clock gating; running suspend is rejected without interrupting the countdown; disabled resume stays stopped |
 | `runtime` | boot is inactive; setup acquires usage 1; extra consumer get/put leaves it active; feed preserves usage; disable releases the driver reference |
 | `system` | exact constraints and driver reference survive balanced extra consumer get/put; disable releases them |
-| `sysmanaged` | idle Deep Sleep retains configuration; ordinary Sleep pauses/resumes or skips the busy instance; after disable Deep Sleep stays stopped |
+| `sysmanaged` | idle Deep Sleep retains configuration; ordinary Sleep skips the busy watchdog and the countdown advances; after disable Deep Sleep stays stopped |
 | `dpd` | idle DPD clears a TC sentinel while RAM configuration survives; running policy excludes DPD; after disable DPD clears WDEN and leaves the watchdog stopped |
 
 The running low-power test forces only ordinary Sleep, and observes PM entry
 notifications. It does not force DS/PD/DPD around policy locks. A passing idle DPD
 round trip is not evidence of continuous watchdog supervision during DPD.
-The session's constraints remain held during pause; no retained-count claim is
-made for states that stop the required clocks or remove register-block power.
+The session's constraints remain held until successful hardware disable.
 The terminal suite runs explicitly after the running suite. It observes a quiet
-interval of twice the timeout. The low-power layers repeat the quiet interval
-after their post-disable transition. Disabled MMIO uses a new observation reference.
+interval of twice the timeout after the disabled watchdog's PM round trip;
+the baseline observes the same interval without PM. The low-power layers
+repeat the interval after their deeper post-disable transition. Disabled MMIO
+uses a new observation reference.
 
 The framework suite runner selects the running and terminal stages through
 predicates, retaining suite execution statistics and the final run-all check.
@@ -73,8 +73,13 @@ asynchronous suspend and warning/callback delivery are not qualified here.
 Separate reset-enabled tests are required to check actual watchdog reset behavior;
 this interrupt-only harness is not a substitute for those checks.
 
-## Historical result
+## Latest hardware result
 
-All six layers passed on the earlier revisions and 11 targets recorded in
-[results/wwdt.json](../../results/wwdt.json). The record identifies the tested
-Zephyr and harness revisions; it does not validate this revised PM-only case.
+The [2026-12-25 result](../../results/wwdt.json) records 66 build-and-run passes:
+all six layers on 11 physical MCXN/MCXA boards, using one internal-flash variant
+per board. The tested driver is `4b015238ae1`, the CI revision with the test import
+is `f240c3456d2e`, and the harness revision is `c68df3024ed2`.
+
+All 66 final Twister reports matched the compiled RunIDs and UART source and
+layer markers. The coverage limits above still apply: these are interrupt-only
+checks of `wwdt0`, not reset-enabled or WWDT1 hardware tests.

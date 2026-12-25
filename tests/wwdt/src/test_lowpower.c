@@ -95,12 +95,10 @@ ZTEST(wwdt_pm, test_running_watchdog_allows_only_compatible_sleep) {
   zassert_true(sleep_entries > entries, "ordinary Sleep was not entered");
   zassert_pm_state(wwdt_dev, PM_DEVICE_STATE_ACTIVE);
   zassert_true(wwdt_image_equal(&before, &after));
-  zassert_true(second <= first, "counter reloaded across ordinary Sleep");
-  if (!IS_ENABLED(CONFIG_WDT_MCUX_WWDT_PAUSE_ON_SUSPEND)) {
-    zassert_true(pm_device_is_busy(wwdt_dev));
-    zassert_true(second < first, "continuous supervision stopped during Sleep");
-  }
-  zassert_false(wwdt_clock_is_halted(), "wake left the watchdog paused");
+  zassert_true(pm_device_is_busy(wwdt_dev), "Sleep cleared the busy mark");
+  zassert_true(second < first, "countdown did not advance across Sleep: %u -> %u",
+               first, second);
+  zassert_false(wwdt_clock_is_halted(), "wake left the watchdog clock halted");
   zassert_true(wwdt_counting(), "watchdog did not count after wake");
 
   pm_test_console_quiesce();

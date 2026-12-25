@@ -111,9 +111,6 @@ ZTEST(wwdt_stop, test_disabled_watchdog_survives_pm) {
   zassert_true(wwdt_gate_is_open());
   k_busy_wait(2000);
   stopped_tv = wwdt_tv();
-  k_busy_wait(2U * WWDT_TIMEOUT_MS * 1000U);
-  zassert_equal(wwdt_tv(), stopped_tv, "disabled counter moved");
-  zassert_false(wwdt_expired(), "disabled timeout fired");
 
 #if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
   pm_test_console_quiesce();
@@ -137,6 +134,9 @@ ZTEST(wwdt_stop, test_disabled_watchdog_survives_pm) {
   zassert_true(wwdt_gate_is_open());
   zassert_true(wwdt_clock_is_halted());
   zassert_equal(wwdt_tv(), stopped_tv, "PM resumed disabled counter");
+  k_busy_wait(2U * WWDT_TIMEOUT_MS * 1000U);
+  zassert_equal(wwdt_tv(), stopped_tv, "disabled counter moved");
+  zassert_false(wwdt_expired(), "disabled timeout fired");
   wwdt_layer_after_stop();
 
 #if defined(CONFIG_PM_DEVICE_RUNTIME)

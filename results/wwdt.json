@@ -1,13 +1,13 @@
 {
-  "run": "20261103-wwdt-dapeng-job2343053",
-  "date": "2026-11-03",
+  "run": "20261225-wwdt-dapeng-job2402922",
+  "date": "2026-12-25",
   "case": "wwdt",
   "where": "dapeng",
-  "zephyr": "a612a497800a5eeec840d14d47ac4a2cc46c7c58",
-  "harness": "a5947376cc38ce168ed26cafc4dc3b43a475a631",
+  "zephyr": "f240c3456d2e7dfddb8ef804ef740583ba02618c",
+  "harness": "c68df3024ed27a053f9b7433d21640829392085c",
   "targets": {
     "frdm_mcxa153/mcxa153": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -18,7 +18,7 @@
       }
     },
     "frdm_mcxa156/mcxa156": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -29,7 +29,7 @@
       }
     },
     "frdm_mcxa266/mcxa266": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -40,7 +40,7 @@
       }
     },
     "frdm_mcxa344/mcxa344": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -51,8 +51,7 @@
       }
     },
     "frdm_mcxa346/mcxa346": {
-      "job": "2343053",
-      "station": "154585",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -63,7 +62,7 @@
       }
     },
     "frdm_mcxa366/mcxa366": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -74,8 +73,7 @@
       }
     },
     "frdm_mcxa577/mcxa577": {
-      "job": "2343053",
-      "station": "278532",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -86,7 +84,7 @@
       }
     },
     "frdm_mcxn236/mcxn236": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -97,7 +95,7 @@
       }
     },
     "frdm_mcxn947/mcxn947/cpu0": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -108,8 +106,7 @@
       }
     },
     "mcx_n5xx_evk/mcxn547/cpu0": {
-      "job": "2343053",
-      "station": "18912",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",
@@ -120,7 +117,7 @@
       }
     },
     "mcx_n9xx_evk/mcxn947/cpu0": {
-      "job": "2343053",
+      "job": "2402922",
       "layers": {
         "baseline": "pass",
         "device": "pass",

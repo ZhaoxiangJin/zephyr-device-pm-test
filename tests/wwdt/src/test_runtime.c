@@ -11,7 +11,7 @@
  * OFF with its access clock gated. Setup resumes it without a consumer get.
  *
  * A balanced extra consumer get/put must leave the driver's reference and
- * running countdown intact under either suspend policy.
+ * running countdown intact.
  */
 
 #include <zephyr/pm/device.h>
