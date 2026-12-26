@@ -54,6 +54,14 @@ Table 336 CTIMER0 is "LP/Static" in Deep Sleep and Power Down, so what stops the
 counter there is the clock: every board here attaches a PLL that does not survive
 those states.
 
+## Test reporting stack
+
+With immediate logging, ztest can resume the console UART and its power domain
+while formatting a result on the main thread. On FRDM-MCXA344 and FRDM-MCXA366,
+GDB confirmed that this exhausted the default 1 KiB main stack; the truncated
+UART output showed up as a timeout. The test uses a 2 KiB main stack to retain
+both immediate logging and runtime PM. The ztest worker stack is unchanged.
+
 ## Expected per layer
 
 Results: [ctimer.json](../../results/ctimer.json).
