@@ -62,18 +62,27 @@ GDB confirmed that this exhausted the default 1 KiB main stack; the truncated
 UART output showed up as a timeout. The test uses a 2 KiB main stack to retain
 both immediate logging and runtime PM. The ztest worker stack is unchanged.
 
-## Expected per layer
+## Latest hardware results
 
-Results: [ctimer.json](../../results/ctimer.json).
-Six additional board targets are build-only results, not hardware verdicts.
+[Dapeng job 2403632](https://dapeng.nxp.com/app/request/2403632/testcases/) used
+Zephyr `f285ae545bc1` and test harness `cabd4661d06b`. All 66 configurations
+built; 60 passed on hardware with matching compiled and captured RunIDs.
+FRDM-MCXA346's six runs were blocked before flashing because the station's
+serial port was unavailable. QSPI variants were not tested.
 
-| Layer | n236 | n947 | a577 | a266 | a153 |
-| --- | --- | --- | --- | --- | --- |
-| `baseline` | PASS | PASS | blocked | PASS | PASS |
-| `device` | PASS | blocked | PASS | blocked | PASS |
-| `runtime` | PASS | PASS | PASS | PASS | fail |
-| `system` | PASS | PASS | PASS | PASS | fail |
-| `sysmanaged` | PASS | PASS | fail | fail | fail |
-| `dpd` | PASS | PASS | fail | fail | fail |
+| Target | `baseline` | `device` | `runtime` | `system` | `sysmanaged` | `dpd` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `frdm_mcxa153` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxa156` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxa266` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxa344` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxa346` | blocked | blocked | blocked | blocked | blocked | blocked |
+| `frdm_mcxa366` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxa577` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxn236` | pass | pass | pass | pass | pass | pass |
+| `frdm_mcxn947/mcxn947/cpu0` | pass | pass | pass | pass | pass | pass |
+| `mcx_n5xx_evk/mcxn547/cpu0` | pass | pass | pass | pass | pass | pass |
+| `mcx_n9xx_evk/mcxn947/cpu0` | pass | pass | pass | pass | pass | pass |
 
-Known failure conditions are listed in [findings.md](../../docs/findings.md).
+See [ctimer.json](../../results/ctimer.json) for the machine-readable record
+and [findings.md](../../docs/findings.md) for known defects.

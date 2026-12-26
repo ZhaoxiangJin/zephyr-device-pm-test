@@ -1,130 +1,141 @@
 {
-  "run": "20261011-ctimer-dapeng",
-  "date": "2026-10-11",
+  "run": "20261226-ctimer-dapeng-job2403632",
+  "date": "2026-12-26",
   "case": "ctimer",
   "where": "dapeng",
-  "zephyr": "33915515a6e",
-  "harness": "81f5137",
+  "zephyr": "f285ae545bc1e2abcad517376df7b996c4b074ad",
+  "harness": "cabd4661d06b5299c04db902a31521c7e2f49324",
   "targets": {
     "frdm_mcxa153": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "4710",
       "layers": {
         "baseline": "pass",
         "device": "pass",
-        "runtime": "fail",
-        "system": "fail",
-        "sysmanaged": "fail",
-        "dpd": "fail"
+        "dpd": "pass",
+        "runtime": "pass",
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "frdm_mcxa156": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "32602",
       "layers": {
-        "baseline": "built",
-        "device": "built",
-        "runtime": "built",
-        "system": "built",
-        "sysmanaged": "built",
-        "dpd": "built"
+        "baseline": "pass",
+        "device": "pass",
+        "dpd": "pass",
+        "runtime": "pass",
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "frdm_mcxa266": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "178857",
       "layers": {
         "baseline": "pass",
-        "device": "blocked",
+        "device": "pass",
+        "dpd": "pass",
         "runtime": "pass",
-        "system": "pass",
-        "sysmanaged": "fail",
-        "dpd": "fail"
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "frdm_mcxa344": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "177919",
       "layers": {
-        "baseline": "built",
-        "device": "built",
-        "runtime": "built",
-        "system": "built",
-        "sysmanaged": "built",
-        "dpd": "built"
+        "baseline": "pass",
+        "device": "pass",
+        "dpd": "pass",
+        "runtime": "pass",
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "frdm_mcxa346": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "122144",
       "layers": {
-        "baseline": "built",
-        "device": "built",
-        "runtime": "built",
-        "system": "built",
-        "sysmanaged": "built",
-        "dpd": "built"
+        "baseline": "blocked",
+        "device": "blocked",
+        "dpd": "blocked",
+        "runtime": "blocked",
+        "sysmanaged": "blocked",
+        "system": "blocked"
       }
     },
     "frdm_mcxa366": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "355333",
       "layers": {
-        "baseline": "built",
-        "device": "built",
-        "runtime": "built",
-        "system": "built",
-        "sysmanaged": "built",
-        "dpd": "built"
+        "baseline": "pass",
+        "device": "pass",
+        "dpd": "pass",
+        "runtime": "pass",
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "frdm_mcxa577": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "270191",
       "layers": {
-        "baseline": "blocked",
+        "baseline": "pass",
         "device": "pass",
+        "dpd": "pass",
         "runtime": "pass",
-        "system": "pass",
-        "sysmanaged": "fail",
-        "dpd": "fail"
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "frdm_mcxn236": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "21233",
       "layers": {
         "baseline": "pass",
         "device": "pass",
+        "dpd": "pass",
         "runtime": "pass",
-        "system": "pass",
         "sysmanaged": "pass",
-        "dpd": "pass"
+        "system": "pass"
       }
     },
     "frdm_mcxn947/mcxn947/cpu0": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "1166",
       "layers": {
         "baseline": "pass",
-        "device": "blocked",
+        "device": "pass",
+        "dpd": "pass",
         "runtime": "pass",
-        "system": "pass",
         "sysmanaged": "pass",
-        "dpd": "pass"
+        "system": "pass"
       }
     },
     "mcx_n5xx_evk/mcxn547/cpu0": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "18912",
       "layers": {
-        "baseline": "built",
-        "device": "built",
-        "runtime": "built",
-        "system": "built",
-        "sysmanaged": "built",
-        "dpd": "built"
+        "baseline": "pass",
+        "device": "pass",
+        "dpd": "pass",
+        "runtime": "pass",
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     },
     "mcx_n9xx_evk/mcxn947/cpu0": {
-      "job": "2325402",
+      "job": "2403632",
+      "station": "17004",
       "layers": {
-        "baseline": "built",
-        "device": "built",
-        "runtime": "built",
-        "system": "built",
-        "sysmanaged": "built",
-        "dpd": "built"
+        "baseline": "pass",
+        "device": "pass",
+        "dpd": "pass",
+        "runtime": "pass",
+        "sysmanaged": "pass",
+        "system": "pass"
       }
     }
   }
